@@ -1,0 +1,23 @@
+[Unit]
+Description=Direct TeleNVDA to Bluetooth HID keyboard bridge for Debian
+After=bluetooth.service network-online.target
+Wants=bluetooth.service network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/telepi-keyboard
+Environment=PYTHONPATH=/opt/telepi-keyboard/src
+ExecStart=/usr/bin/python3 -m telepi_keyboard.main --config /etc/telepi-keyboard/config.ini
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/telepi-keyboard
+
+[Install]
+WantedBy=multi-user.target

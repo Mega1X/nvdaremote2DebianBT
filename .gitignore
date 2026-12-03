@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Never commit a live configuration or credentials.
+config.ini
+*.key
+*.crt
+*.pem
+*.backup
+state.json
+device-names.json
+num-lock.json
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
