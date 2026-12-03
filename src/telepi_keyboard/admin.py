@@ -156,7 +156,7 @@ def change_channel() -> None:
 		raise ValueError("The channel keys did not match")
 	config["teleNVDA"]["channel"] = first
 	apply_config(config)
-	print("Channel key changed. Update the TeleNVDA client before reconnecting.")
+	print("Channel key changed. Update the NVDA Remote client before reconnecting.")
 
 
 def list_devices() -> None:
@@ -267,7 +267,7 @@ def menu() -> None:
 	}
 	while True:
 		print("\nTelePi Keyboard administration")
-		print("1. Change the TeleNVDA channel key")
+		print("1. Change the NVDA Remote channel key")
 		print("2. List paired Bluetooth devices")
 		print("3. Delete a paired Bluetooth device")
 		print("4. Restart Bluetooth and TelePi")

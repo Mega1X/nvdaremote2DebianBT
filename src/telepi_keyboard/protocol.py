@@ -49,21 +49,21 @@ class KeyEvent:
 			extended = bool(message["extended"])
 			pressed = bool(message["pressed"])
 		except (KeyError, TypeError, ValueError) as exc:
-			raise ProtocolError("Malformed TeleNVDA key message") from exc
+			raise ProtocolError("Malformed NVDA Remote key message") from exc
 		if not 0 <= vk <= 0xFF:
 			raise ProtocolError("Virtual-key code is out of range")
 		scan_raw = message.get("scan_code")
 		try:
 			scan = None if scan_raw is None else int(scan_raw)
 		except (TypeError, ValueError) as exc:
-			raise ProtocolError("Malformed TeleNVDA scan code") from exc
+			raise ProtocolError("Malformed NVDA Remote scan code") from exc
 		if scan is not None and not 0 <= scan <= 0xFFFF:
 			raise ProtocolError("Scan code is out of range")
 		return cls(vk_code=vk, scan_code=scan, extended=extended, pressed=pressed)
 
 
 class MessageCodec:
-	"""TeleNVDA newline-JSON codec with its optional AES-256-GCM envelope."""
+	"""NVDA Remote newline-JSON codec with TeleNVDA's optional AES-256-GCM envelope."""
 
 	def __init__(self, encryption_password: str = ""):
 		self._key = hashlib.sha256(encryption_password.encode("utf-8")).digest() if encryption_password else None
@@ -94,12 +94,12 @@ class MessageCodec:
 		try:
 			message = json.loads(line)
 		except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-			raise ProtocolError("Invalid TeleNVDA JSON") from exc
+			raise ProtocolError("Invalid NVDA Remote JSON") from exc
 		if not isinstance(message, dict) or not isinstance(message.get("type"), str):
-			raise ProtocolError("TeleNVDA message has no type")
+			raise ProtocolError("NVDA Remote message has no type")
 		if message["type"] != "encrypted":
 			if self._key is not None and message["type"] not in UNENCRYPTED_TYPES:
-				raise ProtocolError("Expected an encrypted TeleNVDA message")
+				raise ProtocolError("Expected an encrypted NVDA Remote message")
 			return message
 		if self._key is None:
 			raise ProtocolError("Encrypted message received but encryption is disabled")
@@ -110,8 +110,8 @@ class MessageCodec:
 			plain = AESGCM(self._key).decrypt(nonce, ciphertext + tag, None)
 			inner = json.loads(plain)
 		except Exception as exc:
-			raise ProtocolError("TeleNVDA message authentication failed") from exc
+			raise ProtocolError("NVDA Remote message authentication failed") from exc
 		if not isinstance(inner, dict) or not isinstance(inner.get("type"), str):
-			raise ProtocolError("Encrypted TeleNVDA message has no type")
+			raise ProtocolError("Encrypted NVDA Remote message has no type")
 		return inner
 

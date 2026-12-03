@@ -13,8 +13,8 @@ Keep `sudo journalctl -fu telepi-keyboard.service` open in a second SSH session 
 ## Installation and recovery
 
 - Confirm the service is active and TCP port 6837 is listening.
-- Connect TeleNVDA, compare the certificate fingerprint, and hear the ready message.
-- Leave TeleNVDA idle, interrupt its network connection, restore it, and confirm automatic reconnection without restarting TelePi.
+- Connect NVDA Remote, compare the certificate fingerprint, and hear the ready message.
+- Leave NVDA Remote idle, interrupt its network connection, restore it, and confirm automatic reconnection without restarting TelePi.
 - Toggle F11 ten times and confirm typing reaches only the selected side.
 - Stop the service in remote mode and confirm Windows input recovers.
 - On VMware, disconnect the USB adapter. Confirm the service exits/retries and no target key remains held.
@@ -22,8 +22,8 @@ Keep `sudo journalctl -fu telepi-keyboard.service` open in a second SSH session 
 - Reboot both guest and Windows host and confirm VMware returns the adapter as expected.
 - Hold a key from one controller, connect another client with the correct channel key, and confirm immediate takeover with a clean released-key state.
 - Confirm an incorrect channel key cannot disconnect or replace the current controller.
-- Press Left Ctrl+Left Alt+F10 and drop the TeleNVDA network before releasing the keys. Reconnect and confirm Left Ctrl+C reaches the target as a shortcut, not as a plain c.
-- Set a channel key containing an accented character with `telepi-admin` and confirm TeleNVDA connects with it.
+- Press Left Ctrl+Left Alt+F10 and drop the NVDA Remote network before releasing the keys. Reconnect and confirm Left Ctrl+C reaches the target as a shortcut, not as a plain c.
+- Set a channel key containing an accented character with `telepi-admin` and confirm NVDA Remote connects with it.
 
 ## SSH administration
 
@@ -31,7 +31,7 @@ Keep `sudo journalctl -fu telepi-keyboard.service` open in a second SSH session 
 - Change a disposable command binding, test it, then restore the defaults through the menu.
 - Give a paired device a spoken name and confirm status and connection announcements use it.
 - Restart Bluetooth through the menu and confirm all bonds and custom names remain.
-- Change the channel key, update TeleNVDA, and confirm reconnection with the new key only.
+- Change the channel key, update NVDA Remote, and confirm reconnection with the new key only.
 - Delete a disposable bond and confirm no other bond is removed.
 
 ## Pairing
@@ -71,7 +71,7 @@ Keep `sudo journalctl -fu telepi-keyboard.service` open in a second SSH session 
 - While the device menu is open, press an ordinary letter and confirm it is not sent to the Bluetooth target.
 - Pair two devices and test selection, spoken names, disconnect, connect, reboot reconnect, and confirmed forget.
 - With one target selected, make a different bonded target request a connection and confirm TelePi rejects it without changing selection.
-- Drop the TeleNVDA network while holding a modifier; no Bluetooth key may remain held.
+- Drop the NVDA Remote network while holding a modifier; no Bluetooth key may remain held.
 - Disable target Bluetooth while holding a key; reconnect to a clean state.
 - Leave each target idle until it disconnects, then confirm TelePi reconnects without toggling Bluetooth on the target.
 - Restore a disposable VM snapshot and determine whether existing bonds still agree. Do not restore snapshots in normal paired operation.

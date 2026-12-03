@@ -4,19 +4,21 @@ Version 0.2.13 allows new Bluetooth pairings only inside the pairing window, ref
 
 TelePi Keyboard turns either a physical Debian server or a Debian virtual machine into a Bluetooth Classic keyboard. The same package supports both environments. For a Raspberry Pi, use the separate [Raspberry Pi edition](https://github.com/Mega1X/NVDAremote2Rpibt) instead.
 
-NVDA and TeleNVDA capture the Windows machine's internal keyboard and send key events directly to Debian. Debian transmits them to a phone or tablet as Bluetooth HID. There is no TeleNVDA relay and no Windows keyboard driver.
+NVDA, through NVDA Remote, captures the Windows machine's internal keyboard and sends key events directly to Debian. Debian transmits them to a phone or tablet as Bluetooth HID. There is no NVDA Remote relay and no Windows keyboard driver.
 
-`Windows internal keyboard -> TeleNVDA TLS connection -> Debian -> physical Bluetooth adapter -> mobile device`
+`Windows internal keyboard -> NVDA Remote TLS connection -> Debian -> physical Bluetooth adapter -> mobile device`
 
 **Tested:** version 0.2.13 in a Debian virtual machine under VMware Workstation with a separate USB Bluetooth adapter passed through to it. A virtual machine cannot use the host's built-in Bluetooth or VMware's Bluetooth sharing; see Requirements.
 
-TeleNVDA's F11 control toggle switches between ordinary Windows/NVDA input and Bluetooth transmission. In remote mode TeleNVDA suppresses ordinary keys on Windows.
+NVDA Remote's F11 control toggle switches between ordinary Windows/NVDA input and Bluetooth transmission. In remote mode NVDA Remote suppresses ordinary keys on Windows.
+
+**NVDA Remote** in this document means any client that speaks the NVDA Remote protocol: the NVDA Remote add-on, the remote access feature built into NVDA, or TeleNVDA. All of them can control TelePi. The steps use F11, the default key in the NVDA Remote add-on and TeleNVDA for switching between controlling the local computer and the remote one; if your client uses a different key, as NVDA's built-in remote access may, use that key instead. Optional message encryption (`encryption_password`) is a TeleNVDA feature; leave it empty with the other clients.
 
 ## Features
 
-- Direct TeleNVDA protocol-version-2 endpoint with shared channel key.
-- TeleNVDA heartbeat, TCP keepalive, handshake timeout, and unconditional authenticated controller takeover with safe held-key release.
-- TLS and optional TeleNVDA-compatible AES-GCM message encryption.
+- Direct NVDA Remote protocol-version-2 endpoint with shared channel key.
+- NVDA Remote heartbeat, TCP keepalive, handshake timeout, and unconditional authenticated controller takeover with safe held-key release.
+- TLS and optional AES-GCM message encryption, a TeleNVDA feature.
 - Bluetooth Classic HID keyboard and consumer/media reports.
 - Key-down/key-up state, modifiers, shortcuts, and six ordinary simultaneous keys.
 - Spoken pairing, connection, target, and error messages through NVDA.
@@ -26,9 +28,9 @@ TeleNVDA's F11 control toggle switches between ordinary Windows/NVDA input and B
 - New devices can pair only inside the two-minute pairing window. Pairing requests at other times are refused, and a bond that appears outside the window is removed and announced.
 - The Bluetooth keyboard channels require an encrypted link from a paired device, so an unpaired device cannot connect.
 - Outside pairing, only the selected target can connect. Any other device is refused before a single key is sent, and the selected target stays connected.
-- When a TeleNVDA controller disconnects or is replaced, TelePi also forgets which command keys were held, so a key held at that moment cannot swallow a later key press.
+- When an NVDA Remote controller disconnects or is replaced, TelePi also forgets which command keys were held, so a key held at that moment cannot swallow a later key press.
 - A Bluetooth host that unplugs the virtual cable forgets only its own bond.
-- TeleNVDA channel keys may contain accented and other non-ASCII characters.
+- NVDA Remote channel keys may contain accented and other non-ASCII characters.
 - Bounded 2-to-30-second Bluetooth reconnect backoff, immediate reconnect on real key activity, and release-all protection after network, Bluetooth, or USB-adapter loss.
 - HID Get/Set Protocol, Get/Set Idle, Get/Set Report, Suspend, Exit Suspend, and Virtual Cable Unplug handling.
 - Correct HID SDP identifiers and value types through attribute `0x0210`, including Remote Wake, for strict Windows-host compatibility.
@@ -44,8 +46,8 @@ Ctrl+Alt+Delete is not supported because Windows captures it. Laptop firmware ke
 - Root access for installation and raw Bluetooth HID sockets.
 - A Bluetooth controller supported by Linux and BlueZ.
 - Bluetooth Classic BR/EDR support. A BLE-only controller is unsuitable for this implementation.
-- Network reachability from the Windows TeleNVDA computer to TCP port 6837 on Debian.
-- NVDA with TeleNVDA on Windows.
+- Network reachability from the Windows NVDA Remote computer to TCP port 6837 on Debian.
+- NVDA on Windows, with the NVDA Remote add-on, NVDA's built-in remote access, or TeleNVDA.
 - An Android, iOS, or other target accepting Bluetooth Classic keyboards.
 
 On a dedicated physical server, an internal or USB adapter can be used.
@@ -102,7 +104,7 @@ The installer:
 
 1. Confirms a Debian-family system and systemd.
 2. Checks for BlueZ, D-Bus Python bindings, cryptography, and diagnostic utilities, downloading only packages that are missing.
-3. Generates a random TeleNVDA channel key and self-signed TLS certificate on first installation.
+3. Generates a random NVDA Remote channel key and self-signed TLS certificate on first installation.
 4. Disables BlueZ's conflicting input plugin.
 5. Selects the configured adapter and checks BR/EDR support.
 6. Detects a recognizable VMware shared virtual Bluetooth controller.
@@ -119,17 +121,17 @@ sudo /opt/telepi-keyboard/configure.sh
 
 Enter the selected adapter's Bluetooth address, then rerun `sudo bash install.sh`. The same configuration tool changes the channel key, optional encryption password, and advertised keyboard name.
 
-## Connect TeleNVDA
+## Connect NVDA Remote
 
-In TeleNVDA choose Client and Control another machine. Enter the Debian server address, port 6837, and the channel key printed by the installer. Enter the same encryption password if one was configured.
+In NVDA Remote's connect dialog, choose Client and Control another machine. Enter the Debian server address, port 6837, and the channel key printed by the installer. If an encryption password was configured, enter the same one; only TeleNVDA supports this.
 
-On first connection, compare TeleNVDA's TLS certificate fingerprint with the installer output before trusting it. After the spoken ready message, F11 enters remote mode; F11 again returns to normal Windows input.
+On first connection, compare NVDA Remote's TLS certificate fingerprint with the installer output before trusting it. After the spoken ready message, F11 enters remote mode; F11 again returns to normal Windows input.
 
-Release all keys before pressing F11. TeleNVDA sends key events but no explicit mode-change message, so Debian cannot identify a key physically held across the transition until another safety event clears the report.
+Release all keys before pressing F11. NVDA Remote sends key events but no explicit mode-change message, so Debian cannot identify a key physically held across the transition until another safety event clears the report.
 
 ## Pair a target
 
-1. Connect TeleNVDA and press F11 for remote mode.
+1. Connect NVDA Remote and press F11 for remote mode.
 2. Press Left Ctrl+Left Alt+F12. TelePi disconnects the current target, then keeps pairing and discoverability open for two minutes.
 3. Select `NVDA Bluetooth Keyboard` in the phone's Bluetooth settings.
 4. When the phone displays a passkey, Debian speaks the request through NVDA. Type the digits and press Enter. Backspace corrects a digit and Escape cancels.
@@ -182,11 +184,11 @@ Log in with SSH and run:
 sudo telepi-admin
 ```
 
-The numbered, screen-reader-friendly menu can change the TeleNVDA channel key, list or delete paired bonds, restart BlueZ and TelePi without deleting other bonds, change every command combination, and set a local spoken name for each paired Bluetooth address. Changing the channel key or command bindings restarts TelePi. Deleting a bond requires typing `DELETE`; restarting Bluetooth requires typing `RESTART`.
+The numbered, screen-reader-friendly menu can change the NVDA Remote channel key, list or delete paired bonds, restart BlueZ and TelePi without deleting other bonds, change every command combination, and set a local spoken name for each paired Bluetooth address. Changing the channel key or command bindings restarts TelePi. Deleting a bond requires typing `DELETE`; restarting Bluetooth requires typing `RESTART`.
 
 Command combinations use plus-separated names such as `alt+windows+enter` or `left_ctrl+left_alt+f12`. At least one modifier is required, duplicate combinations are rejected, and the previous configuration is restored automatically if TelePi cannot restart. Device names are stored locally and affect TelePi speech only; they do not rename the phone itself.
 
-There is intentionally no TeleNVDA administration interface. Keep SSH available as the recovery method. Changing the channel key requires updating TeleNVDA before reconnecting.
+There is intentionally no NVDA Remote administration interface. Keep SSH available as the recovery method. Changing the channel key requires updating NVDA Remote before reconnecting.
 
 ## Adapter removal and recovery
 
@@ -204,9 +206,9 @@ Run:
 sudo /opt/telepi-keyboard/diagnose.sh
 ```
 
-The report includes Debian and virtualization details, USB devices, Bluetooth controllers and capabilities, full paired-device state, active Bluetooth connections, radio blocks, TeleNVDA TCP sessions, service and BlueZ logs, adapter preflight, and TLS fingerprint. It omits the channel key and encryption password.
+The report includes Debian and virtualization details, USB devices, Bluetooth controllers and capabilities, full paired-device state, active Bluetooth connections, radio blocks, NVDA Remote TCP sessions, service and BlueZ logs, adapter preflight, and TLS fingerprint. It omits the channel key and encryption password.
 
-Latency messages measure time from a key message entering TelePi to the HID report being accepted by the Linux Bluetooth socket. They do not include time before TeleNVDA sends the message or radio time after the Linux kernel accepts it. A high `processing` value points to server work; a high `sender_queue` value points to Bluetooth/socket backpressure. Low TelePi values with perceptible delay point toward TeleNVDA, the VM network, USB passthrough, or over-air Bluetooth.
+Latency messages measure time from a key message entering TelePi to the HID report being accepted by the Linux Bluetooth socket. They do not include time before NVDA Remote sends the message or radio time after the Linux kernel accepts it. A high `processing` value points to server work; a high `sender_queue` value points to Bluetooth/socket backpressure. Low TelePi values with perceptible delay point toward NVDA Remote, the VM network, USB passthrough, or over-air Bluetooth.
 
 Useful commands:
 
@@ -230,15 +232,15 @@ Run `sudo bash uninstall.sh` from this package to remove the service and restore
 
 ## Security
 
-TLS protects the network connection. The channel key controls admission; optional AES-GCM additionally encrypts TeleNVDA messages. Use a strong unique key, compare the first-use certificate fingerprint, and allow port 6837 only on a trusted LAN. Do not expose it directly to the Internet.
+TLS protects the network connection. The channel key controls admission; optional AES-GCM, a TeleNVDA feature, additionally encrypts NVDA Remote messages. Use a strong unique key, compare the first-use certificate fingerprint, and allow port 6837 only on a trusted LAN. Do not expose it directly to the Internet.
 
 A VM NAT rule should forward only TCP 6837 to this guest. Bridged networking needs an equivalent host or network firewall rule.
 
 ## Verification status and limitations
 
-Run `bash run-tests.sh` for the automated suite. It covers TeleNVDA liveness and oversized input; edge-triggered AltGr-safe controls; extended key mapping and deterministic media state; HID control and reconnect backoff; selected-target enforcement before any report is sent; pairing-window and bond-admission rules; controller-loss key-state reset; virtual-cable unplug handling; passkey entry; strict SDP structure; persistent adapter selection; and VMware virtual-radio identification.
+Run `bash run-tests.sh` for the automated suite. It covers NVDA Remote liveness and oversized input; edge-triggered AltGr-safe controls; extended key mapping and deterministic media state; HID control and reconnect backoff; selected-target enforcement before any report is sent; pairing-window and bond-admission rules; controller-loss key-state reset; virtual-cable unplug handling; passkey entry; strict SDP structure; persistent adapter selection; and VMware virtual-radio identification.
 
-Version 0.2.13 has been tested end to end on real hardware: in a Debian virtual machine under VMware Workstation, with a USB Bluetooth adapter passed through to the guest, sending keystrokes from TeleNVDA to paired Bluetooth targets. The separate [Raspberry Pi edition](https://github.com/Mega1X/NVDAremote2Rpibt) of the same version has also been tested on a Raspberry Pi 3B+.
+Version 0.2.13 has been tested end to end on real hardware: in a Debian virtual machine under VMware Workstation, with a USB Bluetooth adapter passed through to the guest, sending keystrokes from NVDA Remote to paired Bluetooth targets. The separate [Raspberry Pi edition](https://github.com/Mega1X/NVDAremote2Rpibt) of the same version has also been tested on a Raspberry Pi 3B+.
 
 Adapter firmware, BlueZ versions, and VMware USB passthrough behavior vary between systems. On a different adapter, Debian release, or host, work through `docs/HARDWARE-TEST-CHECKLIST.md` before relying on it.
 

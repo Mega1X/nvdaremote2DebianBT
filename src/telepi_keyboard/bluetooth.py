@@ -205,7 +205,7 @@ class HIDPControlState:
 
 
 class PairingInput:
-	"""Collects an SSP passkey from TeleNVDA while BlueZ waits for it."""
+	"""Collects an SSP passkey from NVDA Remote while BlueZ waits for it."""
 
 	def __init__(self, announce: Callable[[str], None], timeout: int):
 		self._announce = announce
@@ -228,7 +228,7 @@ class PairingInput:
 			self._completed = False
 			self._cancelled = False
 		self._announce("Type the Bluetooth passkey shown on the mobile device, then press Enter.")
-		log.info("BlueZ requested passkey input from TeleNVDA")
+		log.info("BlueZ requested passkey input from NVDA Remote")
 		deadline = time.monotonic() + self._timeout
 		with self._condition:
 			while not self._completed and not self._cancelled:
@@ -276,7 +276,7 @@ class PairingInput:
 				self._condition.notify_all()
 			elif vk == 0x0D:
 				if 1 <= len(self._digits) <= 6:
-					log.info("Bluetooth passkey submitted from TeleNVDA")
+					log.info("Bluetooth passkey submitted from NVDA Remote")
 					self._completed = True
 					self._condition.notify_all()
 				else:
@@ -824,7 +824,7 @@ class BluetoothManager:
 				self._request_reconnect_on_activity()
 
 	def dispatch(self, callback: Callable[..., None], *args: Any) -> None:
-		"""Run BlueZ/D-Bus work on the GLib thread, never the TeleNVDA loop."""
+		"""Run BlueZ/D-Bus work on the GLib thread, never the NVDA Remote loop."""
 		def invoke() -> bool:
 			try:
 				callback(*args)

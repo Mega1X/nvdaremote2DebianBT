@@ -10,7 +10,7 @@ from .config import load_config
 
 
 def parse_args() -> argparse.Namespace:
-	parser = argparse.ArgumentParser(description="Direct TeleNVDA to Bluetooth HID keyboard bridge")
+	parser = argparse.ArgumentParser(description="Direct NVDA Remote to Bluetooth HID keyboard bridge")
 	parser.add_argument("--config", default="/etc/telepi-keyboard/config.ini")
 	parser.add_argument("--log-level", default="INFO", choices=("DEBUG", "INFO", "WARNING", "ERROR"))
 	return parser.parse_args()

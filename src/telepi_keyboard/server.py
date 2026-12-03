@@ -58,7 +58,7 @@ class ClientSession:
 		self._last_received = time.monotonic()
 
 	async def run(self) -> None:
-		log.info("TeleNVDA connection from %s", self.peer)
+		log.info("NVDA Remote connection from %s", self.peer)
 		try:
 			while True:
 				if self.joined:
@@ -66,31 +66,31 @@ class ClientSession:
 				else:
 					line = await asyncio.wait_for(self.reader.readline(), timeout=HANDSHAKE_TIMEOUT_SECONDS)
 				if not line:
-					log.info("TeleNVDA peer %s closed the connection", self.peer)
+					log.info("NVDA Remote peer %s closed the connection", self.peer)
 					break
 				if len(line) > self.config.max_message_bytes:
-					raise ProtocolError("TeleNVDA message is too large")
+					raise ProtocolError("NVDA Remote message is too large")
 				self._last_received = time.monotonic()
 				message = self.codec.decode(line)
 				await self._handle(message)
 		# asyncio.TimeoutError is only an alias of TimeoutError from Python 3.11;
 		# on 3.9 and 3.10 (Debian 11, Raspberry Pi OS 11) it must be named.
 		except (TimeoutError, asyncio.TimeoutError):
-			log.warning("Closing TeleNVDA connection from %s: handshake timed out", self.peer)
+			log.warning("Closing NVDA Remote connection from %s: handshake timed out", self.peer)
 		except (ProtocolError, ConnectionError, asyncio.IncompleteReadError, ssl.SSLError, ValueError) as exc:
-			log.warning("Closing TeleNVDA connection from %s: %s", self.peer, exc)
+			log.warning("Closing NVDA Remote connection from %s: %s", self.peer, exc)
 		finally:
 			if self.joined and not self._skip_disconnect_cleanup:
 				try:
 					self.disconnect_callback()
 				except Exception:
-					log.exception("TeleNVDA disconnect cleanup failed")
+					log.exception("NVDA Remote disconnect cleanup failed")
 			self.writer.close()
 			try:
 				await asyncio.wait_for(self.writer.wait_closed(), timeout=2)
 			except (ConnectionError, ssl.SSLError, TimeoutError, asyncio.TimeoutError):
-				log.debug("TeleNVDA TLS shutdown did not complete cleanly for %s", self.peer)
-			log.info("TeleNVDA session from %s ended after %.1f seconds", self.peer, time.monotonic() - self._started)
+				log.debug("NVDA Remote TLS shutdown did not complete cleanly for %s", self.peer)
+			log.info("NVDA Remote session from %s ended after %.1f seconds", self.peer, time.monotonic() - self._started)
 
 	async def _handle(self, message: dict[str, Any]) -> None:
 		message_type = message["type"]
@@ -98,28 +98,28 @@ class ClientSession:
 			try:
 				version = int(message.get("version", 1))
 			except (TypeError, ValueError) as exc:
-				raise ProtocolError("Malformed TeleNVDA protocol version") from exc
+				raise ProtocolError("Malformed NVDA Remote protocol version") from exc
 			if version < 1 or version > PROTOCOL_VERSION:
 				await self.send("error", message="incompatible_protocol")
-				raise ProtocolError(f"Unsupported TeleNVDA protocol version {version}")
+				raise ProtocolError(f"Unsupported NVDA Remote protocol version {version}")
 			self.protocol_version = version
 			return
 		if message_type == "join":
 			if self.joined:
-				raise ProtocolError("Duplicate TeleNVDA join")
+				raise ProtocolError("Duplicate NVDA Remote join")
 			channel = str(message.get("channel", ""))
 			# compare_digest rejects non-ASCII str with TypeError, so compare bytes.
 			if not hmac.compare_digest(channel.encode("utf-8"), self.config.channel.encode("utf-8")):
 				await self.send("error", message="incorrect_password")
-				raise ProtocolError("Incorrect TeleNVDA channel key")
+				raise ProtocolError("Incorrect NVDA Remote channel key")
 			if message.get("connection_type") not in {"master", None}:
 				await self.send("error", message="endpoint_requires_master")
 				raise ProtocolError("The Pi endpoint requires a controlling master")
 			if self.claim_callback and not await self.claim_callback(self):
 				await self.send("error", message="endpoint_busy")
-				raise ProtocolError("A responsive TeleNVDA controller is already connected")
+				raise ProtocolError("A responsive NVDA Remote controller is already connected")
 			self.joined = True
-			log.info("TeleNVDA controller %s joined the direct endpoint", self.peer)
+			log.info("NVDA Remote controller %s joined the direct endpoint", self.peer)
 			await self.send(
 				"channel_joined",
 				channel=self.config.channel,
@@ -127,21 +127,21 @@ class ClientSession:
 				clients=[{"id": 2, "connection_type": "slave"}],
 			)
 			if self.replaced_existing:
-				await self.speak("Connected to the Debian Bluetooth keyboard server. The previous TeleNVDA controller was disconnected.")
+				await self.speak("Connected to the Debian Bluetooth keyboard server. The previous NVDA Remote controller was disconnected.")
 			else:
 				await self.speak("Connected to the Debian Bluetooth keyboard server.")
 			return
 		if message_type == "ping":
 			return
 		if not self.joined:
-			raise ProtocolError("TeleNVDA client has not joined")
+			raise ProtocolError("NVDA Remote client has not joined")
 		if message_type == "key":
 			try:
 				self.key_callback(KeyEvent.from_message(message))
 			except Exception as exc:
 				# A local Bluetooth command must never tear down the controller.
-				log.exception("Key or command handling failed; keeping TeleNVDA connected: %s", exc)
-				await self.speak("A local keyboard command failed. The TeleNVDA connection remains active.")
+				log.exception("Key or command handling failed; keeping NVDA Remote connected: %s", exc)
+				await self.speak("A local keyboard command failed. The NVDA Remote connection remains active.")
 			return
 		# Clipboard, braille, files, SAS, and master-side speech are intentionally ignored.
 
@@ -153,11 +153,11 @@ class ClientSession:
 
 	async def speak(self, text: str) -> None:
 		if self.joined:
-			# Omitting priority uses TeleNVDA's normal speech priority default.
+			# Omitting priority uses NVDA Remote's normal speech priority default.
 			await self.send("speak", sequence=[text], origin=2)
 
 
-class DirectTeleNVDAServer:
+class DirectNVDARemoteServer:
 	def __init__(
 		self,
 		config: ServerConfig,
@@ -190,7 +190,7 @@ class DirectTeleNVDAServer:
 			limit=self.config.max_message_bytes,
 		)
 		addresses = ", ".join(str(sock.getsockname()) for sock in self._server.sockets or [])
-		log.info("Direct TeleNVDA endpoint listening on %s", addresses)
+		log.info("Direct NVDA Remote endpoint listening on %s", addresses)
 		self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())
 
 	async def serve_forever(self) -> None:
@@ -271,7 +271,7 @@ class DirectTeleNVDAServer:
 			if active is candidate:
 				return True
 			log.warning(
-				"Authenticated TeleNVDA controller %s is taking over from controller %s",
+				"Authenticated NVDA Remote controller %s is taking over from controller %s",
 				candidate.peer,
 				active.peer,
 			)
@@ -282,7 +282,7 @@ class DirectTeleNVDAServer:
 			try:
 				active.disconnect_callback()
 			except Exception:
-				log.exception("TeleNVDA takeover key-state cleanup failed")
+				log.exception("NVDA Remote takeover key-state cleanup failed")
 			active.writer.close()
 			candidate.replaced_existing = True
 			self._active = candidate
@@ -298,5 +298,5 @@ class DirectTeleNVDAServer:
 				await session.send("ping")
 				session.mark_alive()
 			except (ConnectionError, ssl.SSLError, TimeoutError, OSError) as exc:
-				log.warning("TeleNVDA heartbeat to %s failed: %s", session.peer, exc)
+				log.warning("NVDA Remote heartbeat to %s failed: %s", session.peer, exc)
 				session.writer.close()

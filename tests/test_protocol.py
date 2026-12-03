@@ -9,7 +9,7 @@ from unittest.mock import patch
 import telepi_keyboard.server as server_module
 from telepi_keyboard.config import ServerConfig
 from telepi_keyboard.protocol import KeyEvent, MessageCodec, ProtocolError
-from telepi_keyboard.server import ClientSession, DirectTeleNVDAServer
+from telepi_keyboard.server import ClientSession, DirectNVDARemoteServer
 
 
 class ProtocolTests(unittest.TestCase):
@@ -201,7 +201,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
 	async def test_authenticated_candidate_always_replaces_active_session(self):
 		cleanups = []
-		server = DirectTeleNVDAServer(self.make_config(), lambda event: None, lambda: None)
+		server = DirectNVDARemoteServer(self.make_config(), lambda event: None, lambda: None)
 		active = ClientSession(
 			asyncio.StreamReader(), FakeWriter(), self.make_config(), lambda event: None,
 			lambda: cleanups.append("released"),
@@ -217,7 +217,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
 	async def test_replaced_session_does_not_release_new_controller_keys_later(self):
 		cleanups = []
-		server = DirectTeleNVDAServer(self.make_config(), lambda event: None, lambda: None)
+		server = DirectNVDARemoteServer(self.make_config(), lambda event: None, lambda: None)
 		active = ClientSession(
 			asyncio.StreamReader(), FakeWriter(), self.make_config(), lambda event: None,
 			lambda: cleanups.append("released"),
@@ -238,7 +238,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 			def setsockopt(self, level, option, value):
 				self.options.append((level, option, value))
 
-		server = DirectTeleNVDAServer(self.make_config(), lambda event: None, lambda: None)
+		server = DirectNVDARemoteServer(self.make_config(), lambda event: None, lambda: None)
 		fake = FakeSocket()
 		server._configure_client_socket(fake, ("127.0.0.1", 12345))
 		self.assertIn((socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1), fake.options)
@@ -258,7 +258,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 			def mark_alive(self):
 				self.alive += 1
 
-		server = DirectTeleNVDAServer(self.make_config(), lambda event: None, lambda: None)
+		server = DirectNVDARemoteServer(self.make_config(), lambda event: None, lambda: None)
 		active = Active()
 		server._active = active
 		sleeps = 0

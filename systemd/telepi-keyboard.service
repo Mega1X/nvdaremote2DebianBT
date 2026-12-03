@@ -1,5 +1,5 @@
 [Unit]
-Description=Direct TeleNVDA to Bluetooth HID keyboard bridge for Debian
+Description=Direct NVDA Remote to Bluetooth HID keyboard bridge for Debian
 After=bluetooth.service network-online.target
 Wants=bluetooth.service network-online.target
 

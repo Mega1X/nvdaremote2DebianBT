@@ -34,8 +34,8 @@ rfkill list bluetooth 2>&1 || true
 echo
 echo "Listening port:"
 ss -ltnp 2>&1 | grep ':6837' || echo "Port 6837 is not listening."
-echo "TeleNVDA TCP sessions:"
-ss -tnap 2>&1 | grep ':6837' || echo "No TeleNVDA TCP sessions."
+echo "NVDA Remote TCP sessions:"
+ss -tnap 2>&1 | grep ':6837' || echo "No NVDA Remote TCP sessions."
 echo
 echo "Service status:"
 systemctl --no-pager --full status telepi-keyboard.service 2>&1 | sed -n '1,30p'

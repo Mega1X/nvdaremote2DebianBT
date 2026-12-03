@@ -13,7 +13,7 @@ from .config import AppConfig
 from .controls import ControlRouter
 from .hid import HIDState
 from .protocol import KeyEvent
-from .server import DirectTeleNVDAServer
+from .server import DirectNVDARemoteServer
 
 log = logging.getLogger(__name__)
 
@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 class BridgeApplication:
 	def __init__(self, config: AppConfig):
 		self.config = config
-		self.server = DirectTeleNVDAServer(config.server, self.handle_key, self.handle_master_disconnect)
+		self.server = DirectNVDARemoteServer(config.server, self.handle_key, self.handle_master_disconnect)
 		self.bluetooth = BluetoothManager(config.bluetooth, self.server.announce)
 		self._active_event_ns: int | None = None
 		self.hid = HIDState(

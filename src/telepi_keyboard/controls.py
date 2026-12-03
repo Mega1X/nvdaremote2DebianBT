@@ -235,7 +235,7 @@ class ControlRouter:
 	def reset_key_state(self) -> None:
 		"""Forget held and suppressed keys when the controlling session ends.
 
-		TeleNVDA sends no key-up events for keys held when a connection drops or
+		NVDA Remote sends no key-up events for keys held when a connection drops or
 		another controller takes over. Stale entries would swallow the next real
 		press of that key or add phantom modifiers to command matching.
 		"""
@@ -250,7 +250,7 @@ class ControlRouter:
 			self._close_device_menu_locked()
 
 	def abandon_device_menu(self) -> None:
-		"""Close both sides when the controlling TeleNVDA session ends."""
+		"""Close both sides when the controlling NVDA Remote session ends."""
 		with self._lock:
 			if not self._device_menu_active:
 				return

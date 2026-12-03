@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "telepi-keyboard-debian"
 version = "0.2.13"
-description = "Direct TeleNVDA to Bluetooth HID keyboard bridge for physical and virtual Debian servers"
+description = "Direct NVDA Remote to Bluetooth HID keyboard bridge for physical and virtual Debian servers"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 

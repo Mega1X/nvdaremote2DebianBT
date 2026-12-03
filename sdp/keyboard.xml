@@ -13,7 +13,7 @@
     <sequence><uuid value="0x0011" /></sequence>
   </sequence></sequence></attribute>
   <attribute id="0x0100"><text value="@DEVICE_NAME@" /></attribute>
-  <attribute id="0x0101"><text value="TeleNVDA Bluetooth keyboard bridge" /></attribute>
+  <attribute id="0x0101"><text value="NVDA Remote Bluetooth keyboard bridge" /></attribute>
   <attribute id="0x0102"><text value="TelePi Keyboard" /></attribute>
   <attribute id="0x0200"><uint16 value="0x0100" /></attribute>
   <attribute id="0x0201"><uint16 value="0x0111" /></attribute>

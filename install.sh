@@ -62,7 +62,7 @@ if [[ ! -f "$CONFIG_DIR/config.ini" ]]; then
   install -m 0600 "$SOURCE_DIR/config.example.ini" "$CONFIG_DIR/config.ini"
   CHANNEL=$(openssl rand -hex 16)
   sed -i "s/channel = CHANGE-ME-NOW/channel = ${CHANNEL}/" "$CONFIG_DIR/config.ini"
-  echo "Generated a random TeleNVDA channel key."
+  echo "Generated a random NVDA Remote channel key."
 else
   echo "Keeping existing configuration in $CONFIG_DIR/config.ini."
 fi
@@ -136,8 +136,8 @@ FINGERPRINT=$(openssl x509 -in "$CONFIG_DIR/server.crt" -noout -fingerprint -sha
 echo
 echo "Installation completed."
 echo "Server addresses: ${ADDRESSES:-not detected}"
-echo "TeleNVDA port: 6837"
-echo "TeleNVDA channel key: $CHANNEL"
+echo "NVDA Remote port: 6837"
+echo "NVDA Remote channel key: $CHANNEL"
 echo "TLS SHA-256 fingerprint: $FINGERPRINT"
 echo "SSH administration: sudo telepi-admin"
 echo "Run sudo $INSTALL_DIR/diagnose.sh for a diagnostic report."
